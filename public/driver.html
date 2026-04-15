@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App Tài Xế | VeXeNhanh Check-In</title>
+    <meta name="description" content="Ứng dụng dành cho tài xế - Check-in hành khách và xem danh sách chuyến xe.">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .driver-wrap { max-width: 700px; margin: 0 auto; padding: 100px 20px 40px; }
+        .driver-tabs { display: flex; gap: 5px; background: rgba(0,0,0,0.3); border-radius: 12px; padding: 6px; margin-bottom: 25px; }
+        .driver-tab { flex: 1; padding: 10px; text-align: center; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; color: var(--text-muted); transition: var(--transition); border: none; background: none; font-family: var(--font-main); }
+        .driver-tab.active { background: var(--primary); color: white; }
+        .d-tab-content { display: none; }
+        .d-tab-content.active { display: block; }
+        .passenger-card { background: var(--surface); border: 1px solid var(--border-color); border-radius: 14px; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; transition: var(--transition); }
+        .passenger-card:hover { background: var(--surface-light); }
+        .passenger-card.checked { border-color: var(--success); background: rgba(16,185,129,0.07); }
+        .input-row { display: flex; gap: 10px; align-items: center; }
+        .input-row input { flex: 1; padding: 13px 15px; border-radius: 10px; border: 1px solid var(--border-color); background: rgba(0,0,0,0.2); color: white; font-family: var(--font-main); font-size: 15px; outline: none; }
+        .input-row input:focus { border-color: var(--primary); }
+        .btn-load { padding: 13px 20px; border-radius: 10px; background: var(--primary); color: white; border: none; font-weight: 600; cursor: pointer; font-family: var(--font-main); transition: var(--transition); }
+        .btn-load:hover { background: var(--primary-hover); }
+        .qr-input-wrap { position: relative; }
+        .qr-input-wrap input { width: 100%; padding: 15px 50px 15px 18px; border-radius: 12px; border: 1px solid var(--border-color); background: rgba(0,0,0,0.2); color: white; font-family: var(--font-main); font-size: 16px; outline: none; transition: var(--transition); }
+        .qr-input-wrap input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(245,158,11,0.2); }
+        .qr-icon { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--primary); font-size: 20px; }
+        .checkin-result { border-radius: 14px; padding: 20px; margin-top: 15px; text-align: center; display: none; }
+        .checkin-result.success { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); }
+        .checkin-result.error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); }
+        .trip-selector { margin-bottom: 20px; }
+        .info-box { background: var(--surface); border: 1px solid var(--border-color); border-radius: 14px; padding: 18px 22px; margin-bottom: 20px; }
+        .trip-card-d { background: var(--surface); border: 1px solid var(--border-color); border-radius: 12px; padding: 18px; margin-bottom: 12px; cursor: pointer; transition: var(--transition); }
+        .trip-card-d:hover { border-color: var(--primary); background: var(--surface-light); }
+        .trip-card-d.selected { border-color: var(--primary); background: rgba(245,158,11,0.08); }
+        .counter-wrap { display: flex; gap: 15px; margin-bottom: 20px; }
+        .counter-box { flex: 1; background: var(--surface); border: 1px solid var(--border-color); border-radius: 12px; padding: 15px; text-align: center; }
+        .counter-box .num { font-size: 32px; font-weight: 700; }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="glass" style="padding: 15px 30px;">
+        <a href="/" class="logo" style="font-size: 22px;">
+            <i class="fa-solid fa-id-card" style="color:var(--primary);"></i>
+            <span>Tài Xế App</span>
+        </a>
+        <div id="auth-actions" style="display:flex;align-items:center;gap:12px;">
+            <!-- Render from JS -->
+        </div>
+    </header>
+
+    <div class="driver-wrap">
+        <div class="info-box" id="driver-info">
+            <i class="fa-solid fa-user-tie" style="color:var(--primary);"></i>
+            <span id="driver-name" style="font-weight:600;margin-left:8px;"></span>
+            <span style="color:var(--text-muted);font-size:13px;margin-left:12px;">Tài xế được phân công</span>
+        </div>
+
+        <!-- Tabs -->
+        <div class="driver-tabs">
+            <button class="driver-tab active" onclick="switchDTab('dtab-my-trips')"><i class="fa-solid fa-calendar"></i> Lịch Chạy Xe</button>
+            <button class="driver-tab" onclick="switchDTab('dtab-passengers')"><i class="fa-solid fa-list-check"></i> Danh Sách Khách</button>
+            <button class="driver-tab" onclick="switchDTab('dtab-checkin')"><i class="fa-solid fa-qrcode"></i> Check-In</button>
+        </div>
+
+        <!-- Tab: Lịch chạy -->
+        <div id="dtab-my-trips" class="d-tab-content active">
+            <h2 style="margin-bottom:15px;"><i class="fa-solid fa-route"></i> Chuyến Xe Của Tôi</h2>
+            <div id="my-trips-list">
+                <div style="text-align:center;padding:30px;color:var(--text-muted);"><i class="fa-solid fa-spinner fa-spin fa-2x"></i></div>
+            </div>
+        </div>
+
+        <!-- Tab: Danh sách hành khách -->
+        <div id="dtab-passengers" class="d-tab-content">
+            <h2 style="margin-bottom:15px;"><i class="fa-solid fa-users"></i> Danh Sách Hành Khách</h2>
+
+            <div class="trip-selector">
+                <label style="color:var(--text-muted);font-size:13px;display:block;margin-bottom:8px;">Nhập mã chuyến xe (TripID):</label>
+                <div class="input-row">
+                    <input type="number" id="trip-id" placeholder="VD: 1" min="1">
+                    <button class="btn-load" onclick="loadPassengers()"><i class="fa-solid fa-sync"></i> Tải danh sách</button>
+                </div>
+            </div>
+
+            <div class="counter-wrap" id="passenger-counters" style="display:none;">
+                <div class="counter-box">
+                    <div class="num" id="cnt-total" style="color:var(--primary);">0</div>
+                    <div style="font-size:12px;color:var(--text-muted);">Tổng hành khách</div>
+                </div>
+                <div class="counter-box">
+                    <div class="num" id="cnt-checked" style="color:var(--success);">0</div>
+                    <div style="font-size:12px;color:var(--text-muted);">Đã check-in</div>
+                </div>
+                <div class="counter-box">
+                    <div class="num" id="cnt-pending" style="color:var(--danger);">0</div>
+                    <div style="font-size:12px;color:var(--text-muted);">Chưa check-in</div>
+                </div>
+            </div>
+
+            <div id="passenger-list">
+                <div style="text-align:center;padding:40px;color:var(--text-muted);">
+                    <i class="fa-solid fa-users" style="font-size:40px;opacity:0.2;"></i>
+                    <p style="margin-top:15px;">Nhập mã chuyến và nhấn Tải danh sách</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Check-in QR -->
+        <div id="dtab-checkin" class="d-tab-content">
+            <h2 style="margin-bottom:8px;"><i class="fa-solid fa-qrcode"></i> Check-In Hành Khách</h2>
+            <p style="color:var(--text-muted);font-size:14px;margin-bottom:20px;">Quét hoặc nhập mã QR từ vé điện tử của hành khách</p>
+
+            <div class="trip-selector" style="margin-bottom:15px;">
+                <label style="color:var(--text-muted);font-size:13px;display:block;margin-bottom:8px;">Mã chuyến xe (TripID):</label>
+                <input type="number" id="checkin-trip-id" placeholder="Nhập ID chuyến..." style="width:100%;padding:13px 15px;border-radius:10px;border:1px solid var(--border-color);background:rgba(0,0,0,0.2);color:white;font-family:var(--font-main);font-size:15px;outline:none;">
+            </div>
+
+            <label style="color:var(--text-muted);font-size:13px;display:block;margin-bottom:8px;">Mã QR vé điện tử:</label>
+            <div class="qr-input-wrap">
+                <input type="text" id="qr-input" placeholder="Nhập hoặc paste mã QR vé...">
+                <i class="fa-solid fa-qrcode qr-icon"></i>
+            </div>
+
+            <button onclick="doCheckin()" style="width:100%;margin-top:15px;padding:15px;border-radius:12px;background:var(--primary);color:white;border:none;font-size:16px;font-weight:700;cursor:pointer;font-family:var(--font-main);transition:var(--transition);" onmouseover="this.style.background='var(--primary-hover)'" onmouseout="this.style.background='var(--primary)'">
+                <i class="fa-solid fa-check-double"></i> Xác Nhận Check-In
+            </button>
+
+            <div class="checkin-result" id="checkin-result">
+                <i class="fa-solid fa-check-circle" style="font-size:40px;color:var(--success);margin-bottom:12px;" id="checkin-result-icon"></i>
+                <div id="checkin-result-text"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('vexe_token');
+        const user = JSON.parse(localStorage.getItem('vexe_user') || '{}');
+
+        if (!token || user.role !== 'Driver') {
+            alert('Chỉ tài xế mới được truy cập trang này!');
+            window.location.href = '/';
+        }
+
+        document.getElementById('driver-name').textContent = user.name || 'Tài xế';
+        document.getElementById('auth-actions').innerHTML = `
+            <span style="color:var(--text-muted);font-size:13px;">${user.name}</span>
+            <button class="btn btn-login" style="padding:8px 15px;" onclick="window.location.href='/'">
+                <i class="fa-solid fa-house"></i> Trang chủ
+            </button>
+            <button class="btn btn-register" style="padding:8px 15px;" onclick="logout()">Đăng xuất</button>
+        `;
+
+        const authHeader = { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+
+        // ---- Tab switching ----
+        function switchDTab(tabId) {
+            document.querySelectorAll('.d-tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.driver-tab').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            const idx = ['dtab-my-trips','dtab-passengers','dtab-checkin'].indexOf(tabId);
+            document.querySelectorAll('.driver-tab')[idx].classList.add('active');
+        }
+
+        function handleAuthError(res) {
+            if (res.status === 401 || res.status === 403) {
+                alert('Phiên đăng nhập đã hết hạn hoặc không hợp lệ. Vui lòng đăng nhập lại.');
+                logout();
+                return true;
+            }
+            return false;
+        }
+
+        // ---- Lịch chạy xe của tài xế ----
+        async function loadMyTrips() {
+            try {
+                const res = await fetch('/api/driver/my-trips', { headers: authHeader });
+                if (handleAuthError(res)) return;
+                const trips = await res.json();
+                const container = document.getElementById('my-trips-list');
+
+                if (!trips.length) {
+                    container.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted);"><i class="fa-solid fa-calendar-xmark" style="font-size:40px;opacity:0.2;"></i><p style="margin-top:15px;">Chưa có chuyến nào được phân công</p></div>';
+                    return;
+                }
+
+                const statusMap = {
+                    Scheduled: { label: '● Sắp khởi hành', color: 'var(--success)' },
+                    OnGoing:   { label: '▶ Đang chạy',     color: 'var(--primary)' },
+                    Completed: { label: '✓ Hoàn thành',    color: 'var(--text-muted)' },
+                    Cancelled: { label: '✗ Đã hủy',        color: 'var(--danger)' }
+                };
+
+                container.innerHTML = trips.map(t => {
+                    const st = statusMap[t.Status] || { label: t.Status, color: 'var(--text-muted)' };
+                    return `
+                    <div class="trip-card-d" onclick="selectTrip(${t.TripID})">
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+                            <div>
+                                <h3 style="font-size:17px;margin-bottom:4px;">${t.Origin} <i class="fa-solid fa-arrow-right" style="color:var(--primary);font-size:12px;"></i> ${t.Destination}</h3>
+                                <span style="font-size:12px;color:var(--text-muted);">${t.CompanyName}</span>
+                            </div>
+                            <span style="font-weight:600;font-size:13px;color:${st.color};">${st.label}</span>
+                        </div>
+                        <div style="display:flex;gap:20px;font-size:13px;color:var(--text-muted);">
+                            <span><i class="fa-solid fa-clock" style="color:var(--primary);"></i> ${new Date(t.DepartureTime).toLocaleString('vi-VN')}</span>
+                            <span><i class="fa-solid fa-bus" style="color:var(--primary);"></i> ${t.LicensePlate} (${t.BusType})</span>
+                            <span><i class="fa-solid fa-users" style="color:var(--success);"></i> ${t.PassengerCount} hành khách</span>
+                        </div>
+                        <div style="margin-top:10px;">
+                            <button onclick="event.stopPropagation(); goToPassengers(${t.TripID})" style="padding:7px 14px;border-radius:7px;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.3);color:var(--primary);cursor:pointer;font-size:13px;font-weight:600;font-family:var(--font-main);">
+                                <i class="fa-solid fa-list"></i> Xem danh sách khách
+                            </button>
+                        </div>
+                    </div>`;
+                }).join('');
+            } catch (e) {
+                document.getElementById('my-trips-list').innerHTML = '<div style="color:var(--danger);text-align:center;padding:20px;">Lỗi tải dữ liệu!</div>';
+            }
+        }
+
+        function goToPassengers(tripId) {
+            document.getElementById('trip-id').value = tripId;
+            document.getElementById('checkin-trip-id').value = tripId;
+            switchDTab('dtab-passengers');
+            loadPassengers();
+        }
+
+        // ---- Danh sách hành khách ----
+        async function loadPassengers() {
+            const tripId = document.getElementById('trip-id').value;
+            if (!tripId) { alert('Vui lòng nhập mã chuyến xe!'); return; }
+
+            const container = document.getElementById('passenger-list');
+            container.innerHTML = '<div style="text-align:center;padding:25px;color:var(--text-muted);"><i class="fa-solid fa-spinner fa-spin fa-2x"></i></div>';
+
+            try {
+                const res = await fetch(`/api/driver/trip/${tripId}/passengers`, { headers: authHeader });
+                if (handleAuthError(res)) return;
+
+                if (!res.ok) {
+                    container.innerHTML = '<div style="color:var(--danger);text-align:center;padding:20px;"><i class="fa-solid fa-triangle-exclamation"></i> Không có quyền hoặc chuyến không tồn tại.</div>';
+                    return;
+                }
+
+                const data = await res.json();
+                document.getElementById('passenger-counters').style.display = 'flex';
+
+                const total = data.length;
+                const checked = data.filter(p => p.CheckedIn).length;
+                document.getElementById('cnt-total').textContent = total;
+                document.getElementById('cnt-checked').textContent = checked;
+                document.getElementById('cnt-pending').textContent = total - checked;
+
+                if (!data.length) {
+                    container.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted);"><i class="fa-solid fa-user-slash" style="font-size:40px;opacity:0.2;"></i><p style="margin-top:15px;">Chuyến này chưa có hành khách</p></div>';
+                    return;
+                }
+
+                container.innerHTML = data.map(p => `
+                    <div class="passenger-card ${p.CheckedIn ? 'checked' : ''}">
+                        <div>
+                            <h3 style="color:var(--primary);margin-bottom:5px;">${p.FullName}</h3>
+                            <div style="font-size:13px;color:var(--text-muted);margin-bottom:3px;"><i class="fa-solid fa-phone"></i> ${p.Phone}</div>
+                            <div style="font-size:12px;color:var(--text-muted);font-family:monospace;">${p.QRCode}</div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-size:28px;font-weight:800;color:${p.CheckedIn ? 'var(--success)' : 'var(--primary)'};">${p.SeatNumber}</div>
+                            <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px;">${p.CheckedIn ? '✓ Đã check-in' : 'Chưa check-in'}</div>
+                            ${!p.CheckedIn ? `<button onclick="quickCheckin('${p.QRCode}', ${tripId})" style="padding:6px 12px;border-radius:7px;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.3);color:var(--primary);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-main);">
+                                <i class="fa-solid fa-check"></i> Check-in
+                            </button>` : '<span style="color:var(--success);font-size:20px;">✓</span>'}
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                container.innerHTML = '<div style="color:var(--danger);text-align:center;padding:20px;">Lỗi tải dữ liệu hành khách</div>';
+            }
+        }
+
+        // ---- Check-in ----
+        async function doCheckin() {
+            const qrCode = document.getElementById('qr-input').value.trim();
+            const tripId = document.getElementById('checkin-trip-id').value;
+
+            if (!qrCode || !tripId) {
+                alert('Vui lòng nhập đầy đủ mã chuyến và mã QR!');
+                return;
+            }
+
+            await performCheckin(qrCode, tripId, false);
+        }
+
+        async function quickCheckin(qrCode, tripId) {
+            await performCheckin(qrCode, tripId, true);
+        }
+
+        async function performCheckin(qrCode, tripId, isQuick) {
+            try {
+                const res = await fetch('/api/driver/checkin', {
+                    method: 'POST',
+                    headers: authHeader,
+                    body: JSON.stringify({ qrCode, tripId })
+                });
+                const data = await res.json();
+
+                if (!isQuick) {
+                    const resultEl = document.getElementById('checkin-result');
+                    const iconEl = document.getElementById('checkin-result-icon');
+                    resultEl.style.display = 'block';
+
+                    if (res.ok) {
+                        resultEl.className = 'checkin-result success';
+                        iconEl.className = 'fa-solid fa-check-circle';
+                        iconEl.style.color = 'var(--success)';
+                        document.getElementById('checkin-result-text').innerHTML = `
+                            <h3 style="color:var(--success);margin-bottom:8px;">Check-in thành công!</h3>
+                            <p style="font-size:18px;font-weight:700;">${data.passenger?.name}</p>
+                            <p style="color:var(--text-muted);">Ghế: <b style="color:var(--primary);font-size:22px;">${data.passenger?.seat}</b></p>
+                        `;
+                        document.getElementById('qr-input').value = '';
+                    } else {
+                        resultEl.className = 'checkin-result error';
+                        iconEl.className = 'fa-solid fa-circle-xmark';
+                        iconEl.style.color = 'var(--danger)';
+                        document.getElementById('checkin-result-text').innerHTML = `
+                            <h3 style="color:var(--danger);margin-bottom:8px;">Check-in thất bại!</h3>
+                            <p style="color:var(--text-muted);">${data.message}</p>
+                        `;
+                    }
+                } else {
+                    if (res.ok) {
+                        alert(`✅ Check-in thành công: ${data.passenger?.name} - Ghế ${data.passenger?.seat}`);
+                        loadPassengers(); // Reload passenger list
+                    } else {
+                        alert(`❌ ${data.message}`);
+                    }
+                }
+            } catch (e) {
+                alert('Lỗi kết nối server!');
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('vexe_token');
+            localStorage.removeItem('vexe_user');
+            window.location.href = '/';
+        }
+
+        // Init
+        loadMyTrips();
+    </script>
+</body>
+</html>

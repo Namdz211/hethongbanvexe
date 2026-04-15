@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | VeXeNhanh</title>
+    <meta name="description" content="Trang quản trị hệ thống VeXeNhanh - Quản lý toàn bộ nền tảng đặt vé xe khách.">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .dashboard-layout { display: block; min-height: 100vh; padding-top: 75px; }
+        .sidebar { background: rgba(15,23,42,0.98); border-right: 1px solid var(--border-color); padding: 30px 0; position: fixed; left: 0; top: 75px; bottom: 0; width: 240px; overflow-y: auto; z-index: 50; }
+        .sidebar-menu { list-style: none; }
+        .sidebar-item { padding: 0; }
+        .sidebar-link { display: flex; align-items: center; gap: 12px; padding: 14px 24px; color: var(--text-muted); text-decoration: none; transition: var(--transition); font-weight: 500; cursor: pointer; border: none; background: none; width: 100%; text-align: left; font-family: var(--font-main); font-size: 14px; }
+        .sidebar-link:hover, .sidebar-link.active { color: var(--primary); background: rgba(245,158,11,0.08); border-left: 3px solid var(--primary); }
+        .sidebar-link i { width: 20px; text-align: center; }
+        .sidebar-section { padding: 10px 24px 5px; font-size: 11px; font-weight: 600; color: var(--text-muted); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 10px; }
+        .main-content { margin-left: 240px; padding: 30px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: var(--surface); border: 1px solid var(--border-color); border-radius: 16px; padding: 25px; position: relative; overflow: hidden; transition: var(--transition); }
+        .stat-card:hover { transform: translateY(-3px); }
+        .stat-card::before { content: ''; position: absolute; top: 0; right: 0; width: 80px; height: 80px; background: radial-gradient(circle, rgba(245,158,11,0.15), transparent); border-radius: 50%; transform: translate(20px, -20px); }
+        .stat-label { font-size: 13px; color: var(--text-muted); margin-bottom: 10px; font-weight: 500; }
+        .stat-value { font-size: 32px; font-weight: 700; color: var(--text-main); margin-bottom: 5px; }
+        .stat-icon { position: absolute; top: 20px; right: 20px; font-size: 28px; opacity: 0.15; }
+        .stat-sub { font-size: 12px; color: var(--success); }
+        .section-card { background: var(--surface); border: 1px solid var(--border-color); border-radius: 16px; overflow: hidden; margin-bottom: 25px; }
+        .section-card-header { padding: 20px 25px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .section-card-header h3 { font-size: 18px; font-weight: 600; }
+        .section-card-body { padding: 0; }
+        .data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .data-table th { padding: 14px 20px; background: rgba(0,0,0,0.2); color: var(--text-muted); font-weight: 600; text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .data-table td { padding: 14px 20px; border-bottom: 1px solid var(--border-color); color: var(--text-main); vertical-align: middle; }
+        .data-table tr:last-child td { border-bottom: none; }
+        .data-table tr:hover td { background: rgba(255,255,255,0.02); }
+        .badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .badge-success { background: rgba(16,185,129,0.15); color: var(--success); }
+        .badge-danger { background: rgba(239,68,68,0.15); color: var(--danger); }
+        .badge-warning { background: rgba(245,158,11,0.15); color: var(--primary); }
+        .badge-info { background: rgba(99,102,241,0.15); color: #818cf8; }
+        .btn-sm { padding: 6px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: var(--transition); font-family: var(--font-main); }
+        .btn-approve { background: rgba(16,185,129,0.2); color: var(--success); border: 1px solid rgba(16,185,129,0.3); }
+        .btn-approve:hover { background: var(--success); color: white; }
+        .btn-reject { background: rgba(239,68,68,0.2); color: var(--danger); border: 1px solid rgba(239,68,68,0.3); }
+        .btn-reject:hover { background: var(--danger); color: white; }
+        .btn-lock { background: rgba(245,158,11,0.2); color: var(--primary); border: 1px solid rgba(245,158,11,0.3); }
+        .btn-lock:hover { background: var(--primary); color: white; }
+        .page-title { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+        .page-sub { color: var(--text-muted); margin-bottom: 30px; font-size: 15px; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+        .empty-state i { font-size: 48px; margin-bottom: 15px; opacity: 0.3; }
+        .revenue-bar { display: flex; align-items: center; gap: 15px; padding: 12px 20px; border-bottom: 1px solid var(--border-color); }
+        .revenue-bar:last-child { border-bottom: none; }
+        .rev-month { min-width: 100px; font-weight: 600; }
+        .rev-bar-wrap { flex: 1; background: rgba(255,255,255,0.05); border-radius: 4px; height: 8px; }
+        .rev-bar-fill { background: linear-gradient(90deg, var(--primary), #f97316); height: 100%; border-radius: 4px; transition: width 1s ease; }
+        .rev-amount { min-width: 120px; text-align: right; font-weight: 600; color: var(--primary); }
+        @media(max-width:1024px) { .stats-grid { grid-template-columns: repeat(2,1fr); } }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="glass">
+        <a href="/" class="logo">
+            <i class="fa-solid fa-shield-halved" style="color: var(--danger);"></i>
+            <span>Admin Console</span>
+        </a>
+        <div style="display:flex; align-items:center; gap:15px;">
+            <span style="font-size:13px; color:var(--text-muted);">Phiên đăng nhập: <span id="admin-name" style="color:white;font-weight:600;"></span></span>
+            <button class="btn btn-login" onclick="window.location.href='/'"><i class="fa-solid fa-house"></i> Trang chủ</button>
+            <button class="btn btn-register" style="background:var(--danger);" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Thoát</button>
+        </div>
+    </header>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-section">Tổng quan</div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-item">
+                    <button class="sidebar-link active" onclick="showTab('tab-overview')">
+                        <i class="fa-solid fa-chart-pie"></i> Dashboard
+                    </button>
+                </li>
+                <li class="sidebar-item">
+                    <button class="sidebar-link" onclick="showTab('tab-revenue')">
+                        <i class="fa-solid fa-chart-line"></i> Doanh Thu
+                    </button>
+                </li>
+            </ul>
+
+            <div class="sidebar-section">Quản Lý</div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-item">
+                    <button class="sidebar-link" onclick="showTab('tab-operators')">
+                        <i class="fa-solid fa-building"></i> Nhà Xe
+                        <span id="pending-badge" style="display:none; background:var(--danger); color:white; border-radius:20px; padding:2px 8px; font-size:11px; margin-left:auto;"></span>
+                    </button>
+                </li>
+                <li class="sidebar-item">
+                    <button class="sidebar-link" onclick="showTab('tab-users')">
+                        <i class="fa-solid fa-users"></i> Người Dùng
+                    </button>
+                </li>
+                <li class="sidebar-item">
+                    <button class="sidebar-link" onclick="showTab('tab-bookings')">
+                        <i class="fa-solid fa-ticket"></i> Giao Dịch
+                    </button>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- Tab: Tổng quan -->
+            <div id="tab-overview" class="tab-content active">
+                <h1 class="page-title">Dashboard Quản Trị</h1>
+                <p class="page-sub">Tổng quan hoạt động nền tảng VeXeNhanh</p>
+
+                <div class="stats-grid" id="stats-grid">
+                    <div class="stat-card"><div class="stat-label">Đang tải...</div></div>
+                </div>
+
+                <!-- Nhà xe chờ duyệt -->
+                <div class="section-card" id="pending-operators-card" style="display:none;">
+                    <div class="section-card-header">
+                        <h3><i class="fa-solid fa-clock" style="color:var(--primary);"></i> Nhà Xe Chờ Duyệt</h3>
+                        <button class="btn-sm btn-approve" onclick="showTab('tab-operators')">Xem tất cả</button>
+                    </div>
+                    <div class="section-card-body" id="pending-op-list">
+                        <div class="empty-state"><i class="fa-solid fa-check-circle" style="color:var(--success);"></i><p>Không có nhà xe nào chờ duyệt</p></div>
+                    </div>
+                </div>
+
+                <!-- Giao dịch gần nhất -->
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <h3><i class="fa-solid fa-receipt" style="color:var(--primary);"></i> Giao Dịch Gần Nhất (20)</h3>
+                        <button class="btn-sm btn-lock" onclick="showTab('tab-bookings')">Xem tất cả</button>
+                    </div>
+                    <div class="section-card-body">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th><th>Khách hàng</th><th>Tuyến</th><th>Số tiền</th><th>Phương thức</th><th>Trạng thái</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recent-bookings-tbody">
+                                <tr><td colspan="6" style="text-align:center; padding:30px; color:var(--text-muted);"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Doanh thu -->
+            <div id="tab-revenue" class="tab-content">
+                <h1 class="page-title">Doanh Thu Nền Tảng</h1>
+                <p class="page-sub">Thống kê doanh thu theo tháng</p>
+
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <h3><i class="fa-solid fa-chart-bar" style="color:var(--primary);"></i> Doanh Thu Theo Tháng</h3>
+                    </div>
+                    <div class="section-card-body" id="revenue-chart" style="padding: 20px;">
+                        <div style="text-align:center; padding:40px; color:var(--text-muted);"><i class="fa-solid fa-spinner fa-spin fa-2x"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Nhà xe -->
+            <div id="tab-operators" class="tab-content">
+                <h1 class="page-title">Quản Lý Nhà Xe</h1>
+                <p class="page-sub">Duyệt, khóa và quản lý các đối tác vận tải</p>
+
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <h3><i class="fa-solid fa-building" style="color:var(--primary);"></i> Danh Sách Nhà Xe</h3>
+                        <div style="display:flex; gap:10px;">
+                            <input type="text" id="search-operator" placeholder="Tìm nhà xe..." onkeyup="filterOperators()" style="padding:8px 14px; border-radius:8px; border:1px solid var(--border-color); background:rgba(0,0,0,0.2); color:white; font-family:var(--font-main);">
+                        </div>
+                    </div>
+                    <div class="section-card-body">
+                        <table class="data-table">
+                            <thead>
+                                <tr><th>Nhà Xe</th><th>Liên hệ</th><th>Xe / Chuyến</th><th>Đánh giá</th><th>Duyệt</th><th>Hành động</th></tr>
+                            </thead>
+                            <tbody id="operators-tbody">
+                                <tr><td colspan="6" style="text-align:center; padding:30px; color:var(--text-muted);"><i class="fa-solid fa-spinner fa-spin"></i></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Người dùng -->
+            <div id="tab-users" class="tab-content">
+                <h1 class="page-title">Quản Lý Người Dùng</h1>
+                <p class="page-sub">Xem và quản lý toàn bộ tài khoản trên hệ thống</p>
+
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <h3><i class="fa-solid fa-users" style="color:var(--primary);"></i> Danh Sách Người Dùng</h3>
+                        <input type="text" id="search-user" placeholder="Tìm theo tên, email, SĐT..." onkeyup="filterUsers()" style="padding:8px 14px; border-radius:8px; border:1px solid var(--border-color); background:rgba(0,0,0,0.2); color:white; font-family:var(--font-main); width:250px;">
+                    </div>
+                    <div class="section-card-body">
+                        <table class="data-table">
+                            <thead>
+                                <tr><th>Người dùng</th><th>Liên hệ</th><th>Vai trò</th><th>Ngày đăng ký</th><th>Trạng thái</th><th>Hành động</th></tr>
+                            </thead>
+                            <tbody id="users-tbody">
+                                <tr><td colspan="6" style="text-align:center; padding:30px; color:var(--text-muted);"><i class="fa-solid fa-spinner fa-spin"></i></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Giao dịch -->
+            <div id="tab-bookings" class="tab-content">
+                <h1 class="page-title">Quản Lý Giao Dịch</h1>
+                <p class="page-sub">Theo dõi toàn bộ giao dịch đặt vé trên hệ thống</p>
+
+                <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap;">
+                    <button class="btn-sm btn-approve" onclick="loadBookings('')">Tất cả</button>
+                    <button class="btn-sm btn-approve" onclick="loadBookings('Completed')">Hoàn thành</button>
+                    <button class="btn-sm btn-lock" onclick="loadBookings('Pending')">Chờ xử lý</button>
+                    <button class="btn-sm btn-reject" onclick="loadBookings('Refunded')">Đã hoàn trả</button>
+                </div>
+
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <h3><i class="fa-solid fa-receipt" style="color:var(--primary);"></i> Lịch Sử Giao Dịch</h3>
+                    </div>
+                    <div class="section-card-body">
+                        <table class="data-table">
+                            <thead>
+                                <tr><th>#ID</th><th>Khách hàng</th><th>Tuyến xe</th><th>Nhà xe</th><th>Tổng tiền</th><th>Phương thức</th><th>Trạng thái</th><th>Ngày đặt</th></tr>
+                            </thead>
+                            <tbody id="bookings-tbody">
+                                <tr><td colspan="8" style="text-align:center; padding:30px; color:var(--text-muted);"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('vexe_token');
+        const user = JSON.parse(localStorage.getItem('vexe_user') || '{}');
+
+        // Kiểm tra quyền Admin
+        if (!token || user.role !== 'Admin') {
+            alert('Chỉ quản trị viên mới được truy cập!');
+            window.location.href = '/';
+        }
+
+        document.getElementById('admin-name').textContent = user.name || 'Admin';
+
+        const authHeader = { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+
+        // ---- Tab Navigation ----
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+
+            // Trigger data load
+            if (tabId === 'tab-overview') { loadStats(); loadRecentBookings(); }
+            else if (tabId === 'tab-operators') loadOperators();
+            else if (tabId === 'tab-users') loadUsers();
+            else if (tabId === 'tab-bookings') loadBookings('');
+            else if (tabId === 'tab-revenue') loadRevenue();
+
+            // Active sidebar link
+            const btn = document.querySelector(`[onclick="showTab('${tabId}')"]`);
+            if (btn) btn.classList.add('active');
+        }
+
+        // ---- Thống kê ----
+        function handleAuthError(res) {
+            if (res.status === 401 || res.status === 403) {
+                alert('Phiên đăng nhập đã hết hạn hoặc không hợp lệ. Vui lòng đăng nhập lại.');
+                logout();
+                return true;
+            }
+            return false;
+        }
+
+        async function loadStats() {
+            try {
+                const res = await fetch('/api/admin/stats', { headers: authHeader });
+                if (handleAuthError(res)) return;
+                const s = await res.json();
+                const fmt = (v) => new Intl.NumberFormat('vi-VN').format(v);
+                const fmtCur = (v) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(v);
+
+                document.getElementById('stats-grid').innerHTML = `
+                    <div class="stat-card">
+                        <div class="stat-label">Tổng Hành Khách</div>
+                        <div class="stat-value">${fmt(s.TotalPassengers)}</div>
+                        <div class="stat-sub"><i class="fa-solid fa-users"></i> Tài khoản đã đăng ký</div>
+                        <i class="fa-solid fa-users stat-icon" style="color:var(--primary);opacity:0.1;"></i>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Nhà Xe Đối Tác</div>
+                        <div class="stat-value">${fmt(s.TotalOperators)}</div>
+                        <div class="stat-sub" style="color:${s.PendingOperators > 0 ? 'var(--danger)' : 'var(--success)'};">
+                            ${s.PendingOperators > 0 ? `⚠️ ${s.PendingOperators} chờ duyệt` : '✓ Đã duyệt hết'}
+                        </div>
+                        <i class="fa-solid fa-building stat-icon" style="color:#818cf8;opacity:0.1;"></i>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Tổng Đặt Vé</div>
+                        <div class="stat-value">${fmt(s.TotalBookings)}</div>
+                        <div class="stat-sub"><i class="fa-solid fa-calendar-day"></i> Hôm nay: ${fmt(s.TodayBookings)} vé</div>
+                        <i class="fa-solid fa-ticket stat-icon" style="color:var(--success);opacity:0.1;"></i>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Doanh Thu Hôm Nay</div>
+                        <div class="stat-value" style="font-size:22px;">${fmtCur(s.TodayRevenue)}</div>
+                        <div class="stat-sub">Tổng: ${fmtCur(s.TotalRevenue)}</div>
+                        <i class="fa-solid fa-money-bill-wave stat-icon" style="color:#f59e0b;opacity:0.1;"></i>
+                    </div>
+                `;
+
+                if (s.PendingOperators > 0) {
+                    const badge = document.getElementById('pending-badge');
+                    badge.textContent = s.PendingOperators;
+                    badge.style.display = 'inline-block';
+                    document.getElementById('pending-operators-card').style.display = 'block';
+                }
+            } catch (e) {
+                document.getElementById('stats-grid').innerHTML = '<div style="color:red; padding:20px;">Lỗi tải thống kê. Kiểm tra kết nối DB!</div>';
+            }
+        }
+
+        // ---- Giao dịch gần nhất ----
+        async function loadRecentBookings() {
+            try {
+                const res = await fetch('/api/admin/bookings?limit=10', { headers: authHeader });
+                if (handleAuthError(res)) return;
+                const data = await res.json();
+                const tbody = document.getElementById('recent-bookings-tbody');
+                if (!data.length) {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--text-muted);">Chưa có giao dịch</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = data.map(b => `
+                    <tr>
+                        <td><span style="color:var(--primary);font-weight:700;">#${b.BookingID}</span></td>
+                        <td>${b.PassengerName}<br><span style="color:var(--text-muted);font-size:12px;">${b.PassengerPhone}</span></td>
+                        <td>${b.Origin} → ${b.Destination}</td>
+                        <td style="color:var(--primary);font-weight:600;">${fmtCur(b.TotalPrice)}</td>
+                        <td>${b.PaymentMethod}</td>
+                        <td>${getStatusBadge(b.PaymentStatus)}</td>
+                    </tr>
+                `).join('');
+            } catch (e) { console.error(e); }
+        }
+
+        // ---- Operators ----
+        let allOperators = [];
+        async function loadOperators() {
+            try {
+                const res = await fetch('/api/admin/operators', { headers: authHeader });
+                if (handleAuthError(res)) return;
+                allOperators = await res.json();
+                renderOperators(allOperators);
+            } catch (e) { console.error(e); }
+        }
+
+        function filterOperators() {
+            const q = document.getElementById('search-operator').value.toLowerCase();
+            renderOperators(allOperators.filter(o => o.CompanyName.toLowerCase().includes(q) || o.FullName.toLowerCase().includes(q) || o.Email.toLowerCase().includes(q)));
+        }
+
+        // Pending ops trong overview
+        async function loadPendingOps() {
+            try {
+                const res = await fetch('/api/admin/operators', { headers: authHeader });
+                if (handleAuthError(res)) return;
+                const data = await res.json();
+                const pending = data.filter(o => !o.IsApproved);
+                const container = document.getElementById('pending-op-list');
+                if (!pending.length) {
+                    container.innerHTML = '<div class="empty-state"><i class="fa-solid fa-check-circle" style="color:var(--success);"></i><p>Không có nhà xe nào chờ duyệt</p></div>';
+                    return;
+                }
+                document.getElementById('pending-operators-card').style.display = 'block';
+                container.innerHTML = `<table class="data-table"><thead><tr><th>Nhà Xe</th><th>Chủ sở hữu</th><th>SĐT</th><th>Ngày đăng ký</th><th>Hành động</th></tr></thead><tbody>
+                    ${pending.map(o => `<tr>
+                        <td><b>${o.CompanyName}</b></td>
+                        <td>${o.FullName}</td>
+                        <td>${o.Phone}</td>
+                        <td>${new Date(o.CreatedAt).toLocaleDateString('vi-VN')}</td>
+                        <td>
+                            <button class="btn-sm btn-approve" onclick="approveOp(${o.OperatorID}, true)"><i class="fa-solid fa-check"></i> Duyệt</button>
+                            <button class="btn-sm btn-reject" style="margin-left:5px;" onclick="approveOp(${o.OperatorID}, false)"><i class="fa-solid fa-ban"></i> Từ chối</button>
+                        </td>
+                    </tr>`).join('')}
+                </tbody></table>`;
+            } catch (e) {}
+        }
+
+        function renderOperators(data) {
+            const tbody = document.getElementById('operators-tbody');
+            if (!data.length) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text-muted);">Không có nhà xe</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.map(o => `
+                <tr>
+                    <td>
+                        <div style="font-weight:600;">${o.CompanyName}</div>
+                        <div style="font-size:12px;color:var(--text-muted);">${o.Description ? o.Description.substring(0,60) + '...' : 'Chưa có mô tả'}</div>
+                    </td>
+                    <td>
+                        <div>${o.FullName}</div>
+                        <div style="font-size:12px;color:var(--text-muted);">${o.Email}</div>
+                        <div style="font-size:12px;color:var(--text-muted);">${o.Phone}</div>
+                    </td>
+                    <td>${o.BusCount} xe / ${o.TripCount} chuyến</td>
+                    <td><span style="color:var(--primary);">⭐ ${o.Rating || '5.0'}</span></td>
+                    <td>${o.IsApproved ? '<span class="badge badge-success">✓ Đã duyệt</span>' : '<span class="badge badge-warning">⏳ Chờ duyệt</span>'}</td>
+                    <td style="display:flex;gap:6px;flex-wrap:wrap;">
+                        ${!o.IsApproved ? `<button class="btn-sm btn-approve" onclick="approveOp(${o.OperatorID}, true)">Duyệt</button>` : ''}
+                        ${o.IsApproved ? `<button class="btn-sm btn-reject" onclick="approveOp(${o.OperatorID}, false)">Hủy duyệt</button>` : ''}
+                        <button class="btn-sm btn-lock" onclick="lockOp(${o.OperatorID}, ${!o.IsLocked})">${o.IsLocked ? '🔓 Mở khóa' : '🔒 Khóa'}</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function approveOp(id, approve) {
+            if (!confirm(approve ? 'Xác nhận duyệt nhà xe này?' : 'Xác nhận từ chối / hủy duyệt?')) return;
+            await fetch(`/api/admin/operators/${id}/approve`, { method: 'PUT', headers: authHeader, body: JSON.stringify({ approve }) });
+            loadOperators();
+            loadStats();
+        }
+
+        async function lockOp(id, lock) {
+            await fetch(`/api/admin/operators/${id}/lock`, { method: 'PUT', headers: authHeader, body: JSON.stringify({ lock }) });
+            loadOperators();
+        }
+
+        // ---- Users ----
+        let allUsers = [];
+        async function loadUsers() {
+            try {
+                const res = await fetch('/api/admin/users', { headers: authHeader });
+                if (handleAuthError(res)) return;
+                allUsers = await res.json();
+                renderUsers(allUsers);
+            } catch (e) { console.error(e); }
+        }
+
+        function filterUsers() {
+            const q = document.getElementById('search-user').value.toLowerCase();
+            renderUsers(allUsers.filter(u => u.FullName.toLowerCase().includes(q) || u.Email.toLowerCase().includes(q) || u.Phone.includes(q)));
+        }
+
+        function renderUsers(data) {
+            const roleMap = { Passenger: ['Hành khách', 'badge-info'], BusOperator: ['Nhà xe', 'badge-warning'], Driver: ['Tài xế', 'badge-success'], Admin: ['Admin', 'badge-danger'] };
+            const tbody = document.getElementById('users-tbody');
+            tbody.innerHTML = data.map(u => {
+                const [roleLabel, roleClass] = roleMap[u.Role] || [u.Role, 'badge-info'];
+                return `
+                <tr>
+                    <td><div style="font-weight:600;">${u.FullName}</div></td>
+                    <td><div>${u.Email}</div><div style="color:var(--text-muted);font-size:12px;">${u.Phone}</div></td>
+                    <td><span class="badge ${roleClass}">${roleLabel}</span></td>
+                    <td style="color:var(--text-muted);font-size:13px;">${new Date(u.CreatedAt).toLocaleDateString('vi-VN')}</td>
+                    <td>${u.IsActive ? '<span class="badge badge-success">Hoạt động</span>' : '<span class="badge badge-danger">Bị khóa</span>'}</td>
+                    <td>
+                        ${u.Role !== 'Admin' ? `<button class="btn-sm ${u.IsActive ? 'btn-reject' : 'btn-approve'}" onclick="toggleUser(${u.UserID})">${u.IsActive ? '🔒 Khóa' : '🔓 Mở'}</button>` : '<span style="color:var(--text-muted);font-size:12px;">Root</span>'}
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        async function toggleUser(id) {
+            await fetch(`/api/admin/users/${id}/toggle`, { method: 'PUT', headers: authHeader });
+            loadUsers();
+        }
+
+        // ---- Bookings ----
+        async function loadBookings(status) {
+            try {
+                const url = status ? `/api/admin/bookings?status=${status}&limit=50` : '/api/admin/bookings?limit=50';
+                const res = await fetch(url, { headers: authHeader });
+                if (handleAuthError(res)) return;
+                const data = await res.json();
+                const tbody = document.getElementById('bookings-tbody');
+                if (!data.length) {
+                    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:var(--text-muted);">Không có giao dịch</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = data.map(b => `
+                    <tr>
+                        <td><span style="color:var(--primary);font-weight:700;">#${b.BookingID}</span></td>
+                        <td>${b.PassengerName}<br><span style="font-size:12px;color:var(--text-muted);">${b.PassengerPhone}</span></td>
+                        <td style="font-size:13px;">${b.Origin} → ${b.Destination}</td>
+                        <td style="font-size:13px;">${b.CompanyName}</td>
+                        <td style="color:var(--primary);font-weight:600;">${fmtCur(b.TotalPrice)}</td>
+                        <td>${b.PaymentMethod}</td>
+                        <td>${getStatusBadge(b.PaymentStatus)}</td>
+                        <td style="font-size:12px;color:var(--text-muted);">${new Date(b.CreatedAt).toLocaleDateString('vi-VN')}</td>
+                    </tr>
+                `).join('');
+            } catch (e) { console.error(e); }
+        }
+
+        // ---- Revenue ----
+        async function loadRevenue() {
+            try {
+                const res = await fetch('/api/admin/revenue/monthly', { headers: authHeader });
+                if (handleAuthError(res)) return;
+                const data = await res.json();
+                const container = document.getElementById('revenue-chart');
+                if (!data.length) {
+                    container.innerHTML = '<div class="empty-state"><i class="fa-solid fa-chart-line"></i><p>Chưa có dữ liệu doanh thu</p></div>';
+                    return;
+                }
+                const maxRev = Math.max(...data.map(d => d.Revenue));
+                const months = ['', 'T1','T2','T3','T4','T5','T6','T7','T8','T9','T10','T11','T12'];
+                container.innerHTML = data.map(d => `
+                    <div class="revenue-bar">
+                        <div class="rev-month">${months[d.Month]}/${d.Year}</div>
+                        <div style="font-size:13px;color:var(--text-muted);min-width:80px;">${d.BookingCount} vé</div>
+                        <div class="rev-bar-wrap">
+                            <div class="rev-bar-fill" style="width:${Math.max(5,(d.Revenue/maxRev)*100)}%"></div>
+                        </div>
+                        <div class="rev-amount">${fmtCur(d.Revenue)}</div>
+                    </div>
+                `).join('');
+            } catch (e) { console.error(e); }
+        }
+
+        // ---- Helpers ----
+        function getStatusBadge(status) {
+            const map = {
+                Completed: '<span class="badge badge-success">✓ Hoàn thành</span>',
+                Pending:   '<span class="badge badge-warning">⏳ Chờ xử lý</span>',
+                Failed:    '<span class="badge badge-danger">✗ Thất bại</span>',
+                Refunded:  '<span class="badge badge-info">↩ Hoàn trả</span>'
+            };
+            return map[status] || `<span class="badge">${status}</span>`;
+        }
+
+        function fmtCur(v) { return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(v || 0); }
+
+        function logout() {
+            localStorage.removeItem('vexe_token');
+            localStorage.removeItem('vexe_user');
+            window.location.href = '/';
+        }
+
+        // Init
+        loadStats();
+        loadRecentBookings();
+        loadPendingOps();
+    </script>
+</body>
+</html>

@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VeXeNhanh - Đặt Vé Xe Khách Trực Tuyến Nhanh Nhất Việt Nam</title>
+    <meta name="description" content="Nền tảng tìm kiếm và đặt vé xe khách liên tỉnh nhanh chóng chỉ trong 30 giây. Đặt vé an toàn, chọn chỗ ngồi dễ dàng, thanh toán đa kênh.">
+    <!-- CSS -->
+    <link rel="stylesheet" href="/css/style.css">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="glass">
+        <a href="/" class="logo">
+            <i class="fa-solid fa-bus-simple"></i>
+            <span>VeXeNhanh</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'})">Trang chủ</a></li>
+            <li><a href="#featured">Tìm chuyến đi</a></li>
+            <li><a href="#features">Về chúng tôi</a></li>
+        </ul>
+        <div class="header-actions" id="auth-actions">
+            <button class="btn btn-login" onclick="window.openModal('login-modal')">Đăng nhập</button>
+            <button class="btn btn-register" onclick="window.openModal('register-modal')">Đăng ký</button>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1 class="hero-title">Khởi hành hứng khởi<br>Đặt vé thảnh thơi</h1>
+            <p class="hero-subtitle">Đặt vé nhanh chóng chỉ trong 30 giây với hàng trăm hãng xe uy tín trải dài khắp Việt Nam.</p>
+
+            <!-- Search Box -->
+            <div class="search-container glass">
+                <div class="search-tabs">
+                    <div class="tab active"><i class="fa-solid fa-bus"></i> Xe Khách</div>
+                    <div class="tab"><i class="fa-solid fa-car-side"></i> Xe Limousine VIP</div>
+                </div>
+                <form class="search-form" id="search-form">
+                    <div class="input-group">
+                        <label>Điểm đi</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-location-dot"></i>
+                            <input type="text" id="origin" placeholder="Nhập điểm đi..." value="Hồ Chí Minh">
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Điểm đến</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-map-location-dot"></i>
+                            <input type="text" id="destination" placeholder="Nhập điểm đến..." value="Đà Lạt">
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Ngày đi</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-calendar-days"></i>
+                            <input type="date" id="date">
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Loại xe</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-couch"></i>
+                            <select id="busType">
+                                <option value="all">Tất cả loại xe</option>
+                                <option value="bed">Giường nằm</option>
+                                <option value="limo">Limousine</option>
+                                <option value="seat">Ghế ngồi</option>
+                                <option value="cabin">Cabin</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Giờ khởi hành</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-clock"></i>
+                            <select id="timeRange">
+                                <option value="all">Tất cả khung giờ</option>
+                                <option value="morning">Sáng (05:00 - 11:59)</option>
+                                <option value="afternoon">Chiều (12:00 - 17:59)</option>
+                                <option value="evening">Tối (18:00 - 22:59)</option>
+                                <option value="night">Đêm (23:00 - 04:59)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Giá vé</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-money-bill-wave"></i>
+                            <select id="priceRange">
+                                <option value="all">Mọi mức giá</option>
+                                <option value="0-200000">Dưới 200.000đ</option>
+                                <option value="200000-400000">200.000 - 400.000đ</option>
+                                <option value="400000-9999999">Trên 400.000đ</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Đánh giá</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-star"></i>
+                            <select id="ratingFilter">
+                                <option value="all">Tất cả</option>
+                                <option value="4">Từ 4★ trở lên</option>
+                                <option value="4.5">Từ 4.5★ trở lên</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-search" id="search-btn">
+                        <i class="fa-solid fa-magnifying-glass"></i> Tìm Chuyến
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Core Features -->
+    <section class="features" id="features">
+        <div class="feature-card glass">
+            <div class="feature-icon"><i class="fa-solid fa-bolt"></i></div>
+            <h3 class="feature-title">Đặt vé trong 30 giây</h3>
+            <p class="feature-desc">Quy trình tìm chuyến - chọn ghế - thanh toán được tối ưu để bạn hoàn thành đặt vé nhanh nhất có thể.</p>
+        </div>
+        <div class="feature-card glass">
+            <div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
+            <h3 class="feature-title">Giữ chỗ thời gian thực</h3>
+            <p class="feature-desc">Hệ thống khóa ghế thông minh chống trùng lặp giao dịch với công nghệ Concurrency Lock cao cấp.</p>
+        </div>
+        <div class="feature-card glass">
+            <div class="feature-icon"><i class="fa-solid fa-qrcode"></i></div>
+            <h3 class="feature-title">Vé điện tử QR</h3>
+            <p class="feature-desc">Thanh toán qua MoMo, ZaloPay, chuyển khoản và nhận vé điện tử tức thì với mã QR check-in.</p>
+        </div>
+    </section>
+
+    <!-- Hot Trips Section -->
+    <section class="featured-trips" id="featured">
+        <div class="section-header">
+            <h2 class="section-title">Chuyến xe phổ biến</h2>
+            <div class="filters">
+                <button class="tab active" onclick="reloadSort('', this)">Sắp khởi hành</button>
+                <button class="tab" onclick="reloadSort('price_asc', this)">Giá thấp nhất</button>
+                <button class="tab" onclick="reloadSort('price_desc', this)">Giá cao nhất</button>
+            </div>
+        </div>
+        <div class="trips-grid" id="trips-container">
+            <div class="text-muted" style="text-align:center;padding:40px;"><i class="fa-solid fa-spinner fa-spin fa-2x"></i><br><br>Đang tải chuyến xe...</div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer style="background:rgba(0,0,0,0.4);border-top:1px solid var(--border-color);padding:40px 50px;margin-top:60px;">
+        <div style="max-width:1200px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;">
+            <div>
+                <div class="logo" style="margin-bottom:15px;font-size:22px;">
+                    <i class="fa-solid fa-bus-simple"></i> <span>VeXeNhanh</span>
+                </div>
+                <p style="color:var(--text-muted);font-size:14px;line-height:1.8;">Nền tảng đặt vé xe khách trực tuyến uy tín hàng đầu Việt Nam. Kết nối hành khách với hàng trăm nhà xe chất lượng cao.</p>
+            </div>
+            <div>
+                <h4 style="margin-bottom:15px;font-size:15px;">Dịch vụ</h4>
+                <ul style="list-style:none;color:var(--text-muted);font-size:14px;line-height:2.2;">
+                    <li><a href="#" style="color:var(--text-muted);text-decoration:none;">Đặt vé xe khách</a></li>
+                    <li><a href="#" style="color:var(--text-muted);text-decoration:none;">Xe Limousine VIP</a></li>
+                    <li><a href="#" style="color:var(--text-muted);text-decoration:none;">Thuê xe theo ngày</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 style="margin-bottom:15px;font-size:15px;">Đối tác</h4>
+                <ul style="list-style:none;color:var(--text-muted);font-size:14px;line-height:2.2;">
+                    <li><a href="/operator.html" style="color:var(--text-muted);text-decoration:none;">Đăng ký nhà xe</a></li>
+                    <li><a href="#" style="color:var(--text-muted);text-decoration:none;">Chương trình đại lý</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 style="margin-bottom:15px;font-size:15px;">Hỗ trợ</h4>
+                <ul style="list-style:none;color:var(--text-muted);font-size:14px;line-height:2.2;">
+                    <li><i class="fa-solid fa-phone" style="color:var(--primary);margin-right:6px;"></i> 1800 6067</li>
+                    <li><i class="fa-solid fa-envelope" style="color:var(--primary);margin-right:6px;"></i> support@vexenhanh.vn</li>
+                    <li style="margin-top:10px;">
+                        <a href="#" style="color:var(--text-muted);margin-right:12px;font-size:18px;"><i class="fa-brands fa-facebook"></i></a>
+                        <a href="#" style="color:var(--text-muted);font-size:18px;"><i class="fa-brands fa-tiktok"></i></a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div style="max-width:1200px;margin:30px auto 0;padding-top:20px;border-top:1px solid var(--border-color);text-align:center;color:var(--text-muted);font-size:13px;">
+            © 2026 VeXeNhanh. Được xây dựng với ❤️ tại Việt Nam.
+        </div>
+    </footer>
+
+    <!-- ========================================= -->
+    <!-- MODAL: ĐẶT VÉ + SƠ ĐỒ GHẾ               -->
+    <!-- ========================================= -->
+    <div class="modal" id="booking-modal">
+        <div class="modal-content">
+            <button class="close-modal" id="close-modal"><i class="fa-solid fa-xmark"></i></button>
+            <h2 style="margin-bottom:5px;"><i class="fa-solid fa-couch" style="color:var(--primary);margin-right:8px;"></i>Chọn Ghế & Đặt Vé</h2>
+            <p class="text-muted" style="margin-bottom:20px;font-size:14px;">Ghế vàng: đang chọn &bull; Đỏ: đã bán &bull; Xám: đang giữ tạm</p>
+
+            <div class="seat-map-container">
+                <!-- Sơ đồ ghế -->
+                <div class="bus-layout">
+                    <div class="floor-tabs">
+                        <div class="floor-tab active" data-floor="1"><i class="fa-solid fa-layer-group"></i> Tầng 1</div>
+                        <div class="floor-tab" data-floor="2"><i class="fa-solid fa-layer-group"></i> Tầng 2</div>
+                    </div>
+
+                    <div class="seats-grid" id="seats-grid">
+                        <!-- Ghế render tại đây -->
+                    </div>
+
+                    <div style="display:flex;gap:15px;margin-top:15px;font-size:13px;flex-wrap:wrap;justify-content:center;">
+                        <span style="display:flex;align-items:center;gap:6px;"><span class="seat" style="width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;"></span> Trống</span>
+                        <span style="display:flex;align-items:center;gap:6px;"><span class="seat selected" style="width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;"></span> Đang chọn</span>
+                        <span style="display:flex;align-items:center;gap:6px;"><span class="seat booked" style="width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;"></span> Đã bán</span>
+                        <span style="display:flex;align-items:center;gap:6px;"><span class="seat locked" style="width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;"></span> Đang giữ</span>
+                    </div>
+                </div>
+
+                <!-- Summary + Thanh toán -->
+                <div class="booking-summary">
+                    <h3 style="margin-bottom:20px;font-size:17px;"><i class="fa-solid fa-clipboard-list" style="color:var(--primary);margin-right:8px;"></i>Thông tin đặt vé</h3>
+
+                    <div class="summary-row">
+                        <span class="text-muted">Tuyến:</span>
+                        <strong id="summary-route">—</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span class="text-muted">Khởi hành:</span>
+                        <strong id="summary-time">—</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span class="text-muted">Ghế đã chọn:</span>
+                        <strong id="summary-seats" style="color:var(--primary);">Chưa chọn</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span class="text-muted">Đơn giá:</span>
+                        <strong id="summary-price">0đ</strong>
+                    </div>
+
+                    <div class="total-price" id="total-price">Tổng: 0đ</div>
+
+                    <!-- Phương thức thanh toán -->
+                    <div style="margin-bottom:20px;">
+                        <p style="color:var(--text-muted);font-size:13px;margin-bottom:8px;font-weight:500;"><i class="fa-solid fa-credit-card" style="color:var(--primary);margin-right:5px;"></i> Phương thức thanh toán</p>
+                        <select id="pay-method" style="width:100%;padding:11px 14px;border-radius:10px;background:rgba(0,0,0,0.3);color:white;border:1px solid var(--border-color);font-family:'Outfit',sans-serif;font-size:14px;outline:none;cursor:pointer;transition:all 0.3s;">
+                            <option value="momo">💜 Ví MoMo</option>
+                            <option value="zalo">💙 ZaloPay</option>
+                            <option value="bank">🏦 Chuyển khoản QR Ngân Hàng</option>
+                            <option value="cash">💵 Tiền mặt (Trả trực tiếp)</option>
+                        </select>
+                    </div>
+
+                    <button class="btn btn-register" style="width:100%;padding:15px;font-size:15px;border-radius:12px;" id="btn-pay" disabled>
+                        <i class="fa-solid fa-lock"></i> Giữ chỗ 15 phút & Thanh toán
+                    </button>
+
+                    <p style="font-size:12px;color:var(--text-muted);text-align:center;margin-top:12px;">
+                        <i class="fa-solid fa-shield-halved" style="color:var(--success);"></i> Giao dịch được bảo mật SSL 256-bit
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================= -->
+    <!-- MODAL: ĐĂNG NHẬP                          -->
+    <!-- ========================================= -->
+    <div class="modal" id="login-modal">
+        <div class="modal-content" style="max-width:420px;padding:40px;">
+            <button class="close-modal" onclick="window.closeModal('login-modal')"><i class="fa-solid fa-xmark"></i></button>
+            <div style="text-align:center;margin-bottom:25px;">
+                <div style="width:60px;height:60px;background:rgba(245,158,11,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 15px;border:1px solid rgba(245,158,11,0.3);">
+                    <i class="fa-solid fa-user" style="font-size:24px;color:var(--primary);"></i>
+                </div>
+                <h2>Đăng Nhập</h2>
+                <p style="color:var(--text-muted);font-size:14px;margin-top:5px;">Chào mừng bạn quay lại!</p>
+            </div>
+            <form id="login-form">
+                <div class="input-group" style="margin-bottom:15px;">
+                    <label style="font-size:14px;color:var(--text-muted);margin-bottom:8px;display:block;">Số điện thoại</label>
+                    <input type="text" id="login-phone" style="width:100%;padding:13px 15px;border-radius:10px;border:1px solid var(--border-color);background:rgba(0,0,0,0.2);color:#fff;font-family:'Outfit',sans-serif;font-size:15px;outline:none;" value="0901234567" placeholder="Nhập số điện thoại...">
+                    <small style="color:var(--text-muted);font-size:11px;margin-top:5px;display:block;">
+                        Demo: 0901234567 (Khách) | 19006067 (Nhà xe) | 0911222333 (Tài xế) | 0999999999 (Admin) — Mật khẩu: hash123
+                    </small>
+                </div>
+                <div class="input-group" style="margin-bottom:25px;">
+                    <label style="font-size:14px;color:var(--text-muted);margin-bottom:8px;display:block;">Mật khẩu</label>
+                    <div style="position:relative;">
+                        <input type="password" id="login-password" style="width:100%;padding:13px 45px 13px 15px;border-radius:10px;border:1px solid var(--border-color);background:rgba(0,0,0,0.2);color:#fff;font-family:'Outfit',sans-serif;font-size:15px;outline:none;" value="hash123" placeholder="Nhập mật khẩu...">
+                        <i class="fa-solid fa-eye" id="toggle-pwd" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);cursor:pointer;" onclick="togglePwd()"></i>
+                    </div>
+                </div>
+                <button type="submit" class="btn-register" style="width:100%;padding:14px;border-radius:10px;font-size:15px;font-family:'Outfit',sans-serif;cursor:pointer;">
+                    <i class="fa-solid fa-right-to-bracket"></i> Đăng Nhập
+                </button>
+                <p style="text-align:center;margin-top:18px;font-size:14px;color:var(--text-muted);">
+                    Chưa có tài khoản?
+                    <a href="#" onclick="closeModal('login-modal');openModal('register-modal');" style="color:var(--primary);text-decoration:none;font-weight:600;">Đăng ký ngay</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================= -->
+    <!-- MODAL: ĐĂNG KÝ                            -->
+    <!-- ========================================= -->
+    <div class="modal" id="register-modal">
+        <div class="modal-content" style="max-width:520px;padding:40px;">
+            <button class="close-modal" onclick="window.closeModal('register-modal')"><i class="fa-solid fa-xmark"></i></button>
+            <div style="text-align:center;margin-bottom:25px;">
+                <div style="width:60px;height:60px;background:rgba(245,158,11,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 15px;border:1px solid rgba(245,158,11,0.3);">
+                    <i class="fa-solid fa-user-plus" style="font-size:22px;color:var(--primary);"></i>
+                </div>
+                <h2>Đăng Ký Tài Khoản</h2>
+                <p style="color:var(--text-muted);font-size:14px;margin-top:5px;">Tham gia cùng hàng triệu hành khách</p>
+            </div>
+            <form id="register-form">
+                <div class="form-field" style="margin-bottom:15px;">
+                    <label style="font-size:13px;color:var(--text-muted);margin-bottom:6px;display:block;">Họ và Tên</label>
+                    <input type="text" id="reg-name" style="width:100%;padding:12px 15px;border-radius:10px;border:1px solid var(--border-color);background:rgba(0,0,0,0.2);color:#fff;font-family:'Outfit',sans-serif;font-size:14px;outline:none;" placeholder="Nguyễn Văn An" required>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:15px;">
+                    <div>
+                        <label style="font-size:13px;color:var(--text-muted);margin-bottom:6px;display:block;">Số điện thoại</label>
+                        <input type="text" id="reg-phone" style="width:100%;padding:12px 15px;border-radius:10px;border:1px solid var(--border-color);background:rgba(0,0,0,0.2);color:#fff;font-family:'Outfit',sans-serif;font-size:14px;outline:none;" placeholder="09xxxxxxxx" required>
+                    </div>
+                    <div>
+                        <label style="font-size:13px;color:var(--text-muted);margin-bottom:6px;display:block;">Email</label>
+                        <input type="email" id="reg-email" style="width:100%;padding:12px 15px;border-radius:10px;border:1px solid var(--border-color);background:rgba(0,0,0,0.2);color:#fff;font-family:'Outfit',sans-serif;font-size:14px;outline:none;" placeholder="ban@email.com" required>
+                    </div>
+                </div>
+                <div style="margin-bottom:15px;">
+                    <label style="font-size:13px;color:var(--text-muted);margin-bottom:6px;display:block;">Mật khẩu</label>
+                    <input type="password" id="reg-password" style="width:100%;padding:12px 15px;border-radius:10px;border:1px solid var(--border-color);background:rgba(0,0,0,0.2);color:#fff;font-family:'Outfit',sans-serif;font-size:14px;outline:none;" placeholder="Tối thiểu 6 ký tự" required>
+                </div>
+                <div style="margin-bottom:15px;">
+                    <label style="font-size:13px;color:var(--text-muted);margin-bottom:6px;display:block;">Loại tài khoản</label>
+                    <select id="reg-role" style="width:100%;padding:12px 15px;border-radius:10px;border:1px solid var(--border-color);background:rgba(0,0,0,0.2);color:#fff;font-family:'Outfit',sans-serif;font-size:14px;outline:none;">
+                        <option value="Passenger">🧳 Hành khách (Mua vé)</option>
+                        <option value="BusOperator">🚌 Nhà xe (Quản lý)</option>
+                        <option value="Driver">🪪 Tài xế (Check-in)</option>
+                    </select>
+                </div>
+                <div id="reg-company-group" style="margin-bottom:15px;display:none;">
+                    <label style="font-size:13px;color:var(--text-muted);margin-bottom:6px;display:block;">Tên thương hiệu nhà xe</label>
+                    <input type="text" id="reg-company" style="width:100%;padding:12px 15px;border-radius:10px;border:1px solid var(--border-color);background:rgba(0,0,0,0.2);color:#fff;font-family:'Outfit',sans-serif;font-size:14px;outline:none;" placeholder="VD: Phương Trang, Thành Bưởi...">
+                </div>
+                <button type="submit" class="btn-register" style="width:100%;padding:14px;border-radius:10px;font-size:15px;font-family:'Outfit',sans-serif;cursor:pointer;margin-top:5px;">
+                    <i class="fa-solid fa-user-plus"></i> Đăng Ký Ngay
+                </button>
+                <p style="text-align:center;margin-top:16px;font-size:14px;color:var(--text-muted);">
+                    Đã có tài khoản?
+                    <a href="#" onclick="closeModal('register-modal');openModal('login-modal');" style="color:var(--primary);text-decoration:none;font-weight:600;">Đăng nhập</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        function togglePwd() {
+            const inp = document.getElementById('login-password');
+            const icon = document.getElementById('toggle-pwd');
+            if (inp.type === 'password') {
+                inp.type = 'text';
+                icon.className = 'fa-solid fa-eye-slash';
+                icon.style.color = 'var(--primary)';
+            } else {
+                inp.type = 'password';
+                icon.className = 'fa-solid fa-eye';
+                icon.style.color = 'var(--text-muted)';
+            }
+        }
+
+        function reloadSort(sort, btn) {
+            document.querySelectorAll('.section-header .tab').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const origin = document.getElementById('origin')?.value || '';
+            const dest = document.getElementById('destination')?.value || '';
+            const date = document.getElementById('date')?.value || '';
+            const busType = document.getElementById('busType')?.value || 'all';
+            const timeRange = document.getElementById('timeRange')?.value || 'all';
+            const priceRange = document.getElementById('priceRange')?.value || 'all';
+            const ratingFilter = document.getElementById('ratingFilter')?.value || 'all';
+            const qs = new URLSearchParams();
+            if (origin) qs.append('origin', origin);
+            if (dest) qs.append('dest', dest);
+            if (date) qs.append('date', date);
+            if (sort) qs.append('sort', sort);
+            if (busType !== 'all') qs.append('busType', busType);
+            if (timeRange !== 'all') qs.append('timeRange', timeRange);
+            if (priceRange !== 'all') {
+                const parts = priceRange.split('-');
+                if (parts[0]) qs.append('priceMin', parts[0]);
+                if (parts[1]) qs.append('priceMax', parts[1]);
+            }
+            if (ratingFilter !== 'all') qs.append('minRating', ratingFilter);
+            // fetchTrips defined in main.js
+            if (typeof window.fetchTripsExternal === 'function') window.fetchTripsExternal(qs.toString());
+        }
+    </script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/main.js"></script>
+</body>
+</html>
